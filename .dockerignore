@@ -1,0 +1,11 @@
+.git
+.agents
+.playwright-mcp
+.rumdl_cache
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/.env
+frontend/e2e

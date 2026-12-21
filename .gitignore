@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.env
+.playwright-mcp/
+.rumdl_cache/
+
+# Установленные агентные скиллы (внешние, из skills-lock.json)
+.agents/

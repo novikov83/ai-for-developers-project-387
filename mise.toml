@@ -1,0 +1,157 @@
+[settings]
+experimental = true
+
+[tools]
+node = "26.15.0"
+pnpm = "12.29.0"
+hk = "2.16.0"
+pitchfork = "2.38.0"
+typos = "1.53.0"
+rumdl = "0.4.2"
+jactionlint = "2.7.1"
+shellcheck = "0.12.0"
+osv-scanner = "2.7.1"
+betterleaks = "1.10.1"
+"npm:oxlint" = "1.97.0"
+"npm:oxfmt" = "0.82.0"
+"npm:@commitlint/cli" = "21.3.0"
+
+[tasks.deps]
+description = "Установка зависимостей бэкенда"
+run = "pnpm --dir backend install --frozen-lockfile"
+
+[tasks.install]
+description = "Установка зависимостей и git-хуков"
+depends = ["deps"]
+run = "hk install"
+
+[tasks.dev]
+description = "Запуск бэкенда в режиме разработки"
+depends = ["deps"]
+run = "pnpm --dir backend dev"
+
+[tasks.build]
+description = "Сборка бэкенда"
+depends = ["deps"]
+run = "pnpm --dir backend build"
+
+[tasks.start]
+description = "Запуск собранного бэкенда"
+run = "pnpm --dir backend start"
+
+[tasks."docker:build"]
+description = "Сборка Docker-образа с бэкендом и фронтендом"
+run = "docker build -t ai-for-developers-project-387 ."
+
+[tasks."frontend:deps"]
+description = "Установка зависимостей фронтенда"
+run = "pnpm --dir frontend install --frozen-lockfile"
+
+[tasks."frontend:dev"]
+description = "Запуск фронтенда в режиме разработки"
+depends = ["frontend:deps"]
+run = "pnpm --dir frontend dev"
+
+[tasks."frontend:build"]
+description = "Сборка фронтенда"
+depends = ["frontend:deps"]
+run = "pnpm --dir frontend build"
+
+[tasks."frontend:typecheck"]
+description = "Проверка типов фронтенда"
+depends = ["frontend:deps"]
+run = "pnpm --dir frontend typecheck"
+
+[tasks."frontend:e2e:install"]
+description = "Установка Chromium для E2E-тестов фронтенда"
+depends = ["frontend:deps"]
+run = "pnpm --dir frontend exec playwright install --with-deps chromium"
+
+[tasks."frontend:e2e"]
+description = "E2E-тест основного сценария бронирования"
+depends = ["deps", "frontend:e2e:install"]
+run = "pnpm --dir frontend exec playwright test"
+
+[daemons.backend]
+init = "pnpm --dir backend install --frozen-lockfile"
+run = "exec pnpm --dir backend dev"
+ready_port = 3000
+
+[daemons.frontend]
+init = "pnpm --dir frontend install --frozen-lockfile"
+run = "exec pnpm --dir frontend dev"
+ready_port = 5173
+
+[tasks.lint]
+description = "Линтер кода"
+run = "oxlint --deny-warnings ."
+
+[tasks.format]
+description = "Форматирование кода"
+run = "oxfmt --write ."
+
+[tasks."format:check"]
+description = "Проверка форматирования"
+run = "oxfmt --check ."
+
+[tasks.typecheck]
+description = "Проверка типов"
+depends = ["deps"]
+run = "pnpm --dir backend typecheck"
+
+[tasks.test]
+description = "Автоматические тесты"
+depends = ["deps"]
+run = "pnpm --dir backend test"
+
+[tasks.spell]
+description = "Проверка опечаток"
+run = "typos"
+
+[tasks.markdown]
+description = "Линтер Markdown"
+run = "rumdl check ."
+
+[tasks.workflows]
+description = "Линтер GitHub Actions"
+run = "jactionlint"
+
+[tasks.commits]
+description = "Проверка сообщений коммитов по Conventional Commits"
+run = '''
+base="${COMMITS_FROM:-origin/main}"
+git cat-file -e "$base" 2>/dev/null || base=origin/main
+if [ "$(git rev-parse "$base")" = "$(git rev-parse HEAD)" ]; then
+  echo "Новых коммитов нет"
+  exit 0
+fi
+commitlint --from "$base" --to HEAD
+'''
+
+[tasks.secrets]
+description = "Поиск секретов в репозитории"
+run = "betterleaks dir ."
+
+[tasks.vulns]
+description = "Поиск уязвимостей в зависимостях"
+run = "osv-scanner scan source -r ."
+
+[tasks.check]
+description = "Все проверки: одна команда для локали, git-хуков и CI"
+depends = [
+  "deps",
+  "frontend:deps",
+  "lint",
+  "format:check",
+  "typecheck",
+  "frontend:typecheck",
+  "frontend:build",
+  "frontend:e2e",
+  "test",
+  "spell",
+  "markdown",
+  "workflows",
+  "commits",
+  "secrets",
+  "vulns",
+]

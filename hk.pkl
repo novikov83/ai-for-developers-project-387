@@ -1,0 +1,29 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stage = true
+    steps {
+      ["oxfmt"] = Builtins.oxfmt
+      ["oxlint"] = Builtins.ox_lint
+      ["typos"] = Builtins.typos
+      ["rumdl"] = Builtins.rumdl
+      ["jactionlint"] = Builtins.jactionlint
+      ["betterleaks"] = Builtins.betterleaks
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "mise run check"
+      }
+    }
+  }
+}
