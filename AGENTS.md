@@ -33,10 +33,13 @@
   `backend/src/app.ts`, маршруты лежат в `backend/src/routes/`.
 - `frontend/`: Vite 8, React 19, UI на Mantine (не shadcn/ui). Точка входа —
   `frontend/src/main.tsx`.
-- Реализован пока только `GET /health`. Функции сервиса (типы встреч, календарь,
-  бронирование) описаны в `README.md` и ещё не написаны. Docker-образ собирается
-  из `Dockerfile` в корне (`mise run docker:build`): бэкенд и фронтенд
-  работают в одном процессе. Render пересобирает его из ветки `main`.
+- Реализованы: `GET /health`; владелец (`/owner/settings`, `/owner/meeting-types`,
+  `/owner/meetings`); гость (`/guest/owner`, `/guest/meeting-types`,
+  `/guest/slots`, `/guest/meetings`). Хранилище в памяти (`backend/src/store.ts`).
+  Не реализована тема встречи (#9, тикеты #11–#13). Продуктовое описание — в
+  `README.md`. Docker-образ собирается из `Dockerfile` в корне (`mise run
+  docker:build`): бэкенд и фронтенд работают в одном процессе. Render пересобирает
+  его из ветки `main`.
 - Версии Node, pnpm, hk и линтеров зафиксированы в `mise.toml`. Используйте
   инструменты через mise.
 
@@ -46,7 +49,8 @@
 - Полная проверка перед тем, как считать работу готовой: `mise run check`.
   Та же команда запускается в pre-push и в CI.
 - Один тестовый файл бэкенда: `cd backend && pnpm exec vitest run app.test.ts`.
-  Тестов фронтенда нет: там проверяются `frontend:typecheck` и `frontend:build`.
+  Фронтенд проверяется `frontend:typecheck`, `frontend:build` и e2e-тестами
+  Playwright (`mise run frontend:e2e`, файлы в `frontend/e2e/`).
 - Типы: `mise run typecheck` (бэкенд), `mise run frontend:typecheck`.
 - Линтер: `mise run lint`, запускается с `--deny-warnings`, предупреждения тоже
   валят проверку. Форматирование: `mise run format` (автофикс), проверка —
