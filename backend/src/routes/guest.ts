@@ -39,7 +39,7 @@ function readTopic(value: unknown): string | null {
     return null;
   }
   if (Array.from(topic).length > TOPIC_MAX_LENGTH) {
-    throw validationError(`Поле «topic» не должно быть длиннее ${TOPIC_MAX_LENGTH} символов`);
+    throw validationError(`Поле «topic» — не больше ${TOPIC_MAX_LENGTH} символов`);
   }
   return topic;
 }
