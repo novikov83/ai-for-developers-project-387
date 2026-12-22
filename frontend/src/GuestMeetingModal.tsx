@@ -34,7 +34,14 @@ function isValidPhone(phone: string): boolean {
   return trimmed === "" || PHONE.test(trimmed.replace(PHONE_SEPARATORS, ""));
 }
 
-function validate(name: string, email: string, phone: string, topic: string): FormErrors {
+type FormFields = {
+  name: string;
+  email: string;
+  phone: string;
+  topic: string;
+};
+
+function validate({ name, email, phone, topic }: FormFields): FormErrors {
   const errors: FormErrors = {};
   if (name.trim() === "") {
     errors.name = "Введите имя";
@@ -81,7 +88,7 @@ export function GuestMeetingModal({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors = validate(name, email, phone, topic);
+    const nextErrors = validate({ name, email, phone, topic });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       return;
