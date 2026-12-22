@@ -55,6 +55,19 @@ describe("GET /owner/meetings", () => {
     ]);
   });
 
+  it("returns the normalized guest phone in each upcoming meeting", async () => {
+    await book({ typeId: "short", start: "2026-12-15T05:00:00Z", phone: "+7 (999) 123-45-67" });
+    await book({ typeId: "short", start: "2026-12-15T07:00:00Z", name: "Без телефона" });
+
+    const response = await listMeetings();
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json<{ phone: string | null }[]>().map((meeting) => meeting.phone)).toEqual([
+      "+79991234567",
+      null,
+    ]);
+  });
+
   it("sorts meetings of all types by start time ascending", async () => {
     await book({ typeId: "standard", start: "2026-12-15T07:00:00Z" });
     await book({ typeId: "short", start: "2026-12-15T05:00:00Z" });

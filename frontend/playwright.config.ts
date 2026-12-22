@@ -8,6 +8,8 @@ const backendUrl = `http://127.0.0.1:${BACKEND_PORT}`;
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
+  // Один backend с общим in-memory хранилищем: файлы не должны идти параллельно.
+  workers: 1,
   use: {
     baseURL: frontendUrl,
     timezoneId: "Europe/Moscow",
