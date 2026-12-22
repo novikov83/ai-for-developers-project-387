@@ -9,6 +9,8 @@
 - Сообщения коммитов проверяет `mise run commits`. Формат: `тип: описание`,
   где тип один из `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`,
   `refactor`, `revert`, `style`, `test`.
+- Критерии авторевью PR — в `REVIEW.md`. Описание PR — по
+  `.github/pull_request_template.md`.
 
 ## Правила
 
