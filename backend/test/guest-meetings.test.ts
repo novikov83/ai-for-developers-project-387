@@ -44,6 +44,7 @@ describe("POST /guest/meetings success", () => {
       guestName: "Анна Иванова",
       guestEmail: "anna@example.com",
       topic: null,
+      phone: null,
     });
   });
 

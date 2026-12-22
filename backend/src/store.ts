@@ -17,6 +17,7 @@ export type Meeting = {
   end: number;
   guestName: string;
   guestEmail: string;
+  phone: string | null;
   topic: string | null;
 };
 
@@ -84,6 +85,7 @@ export function listUpcomingMeetings(store: Store, now: number) {
       typeName: findMeetingType(store, meeting.typeId).name,
       guestName: meeting.guestName,
       guestEmail: meeting.guestEmail,
+      phone: meeting.phone,
       topic: meeting.topic,
     }));
 }

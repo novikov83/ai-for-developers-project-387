@@ -28,6 +28,7 @@ export function GuestMeetingConfirmation({ meeting, timeZone }: GuestMeetingConf
         />
         <Detail label="Имя" value={meeting.guestName} />
         <Detail label="Email" value={meeting.guestEmail} />
+        <Detail label="Телефон" value={meeting.phone ?? "без телефона"} />
         <Detail label="Тема встречи" value={meeting.topic ?? "без темы"} />
         <Button component="a" href="/" variant="light">
           На главную
