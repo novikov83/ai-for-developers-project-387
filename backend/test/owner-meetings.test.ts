@@ -49,6 +49,7 @@ describe("GET /owner/meetings", () => {
         typeName: "Короткая встреча",
         guestName: "Анна Иванова",
         guestEmail: "anna@example.com",
+        topic: null,
       },
     ]);
   });

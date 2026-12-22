@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const MEETING_TYPE = "Короткая встреча";
 const GUEST_NAME = "Тестовый Гость";
 const GUEST_EMAIL = "guest@example.com";
+const MEETING_TOPIC = "Обсудить контракт";
 
 async function bookFirstFreeSlot(page: Page) {
   const freeSlot = page.locator("button[aria-pressed]:not([disabled])").first();
@@ -39,17 +40,20 @@ test("гость записывается на встречу, владелец 
   const dialog = page.getByRole("dialog", { name: "Подтверждение записи" });
   await dialog.getByLabel("Имя").fill(GUEST_NAME);
   await dialog.getByLabel("Email").fill(GUEST_EMAIL);
+  await dialog.getByLabel("Тема встречи").fill(MEETING_TOPIC);
   await dialog.getByRole("button", { name: "Записаться" }).click();
 
   await expect(page.getByRole("heading", { name: "Встреча записана" })).toBeVisible();
   await expect(page.getByText(MEETING_TYPE, { exact: true })).toBeVisible();
   await expect(page.getByText(GUEST_NAME, { exact: true })).toBeVisible();
   await expect(page.getByText(GUEST_EMAIL, { exact: true })).toBeVisible();
+  await expect(page.getByText(MEETING_TOPIC, { exact: true })).toBeVisible();
 
   await page.goto("/owner");
 
   const meetings = page.getByTestId("owner-meeting");
   await expect(meetings).toHaveCount(1);
   await expect(meetings).toContainText(MEETING_TYPE);
+  await expect(meetings).toContainText(MEETING_TOPIC);
   await expect(meetings).toContainText(`${GUEST_NAME}, ${GUEST_EMAIL}`);
 });

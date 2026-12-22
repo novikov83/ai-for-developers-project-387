@@ -43,6 +43,7 @@ describe("POST /guest/meetings success", () => {
       ownerDisplayName: "Владелец календаря",
       guestName: "Анна Иванова",
       guestEmail: "anna@example.com",
+      topic: null,
     });
   });
 

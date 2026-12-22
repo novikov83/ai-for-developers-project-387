@@ -28,6 +28,7 @@ type OwnerMeeting = {
   typeName: string;
   guestName: string;
   guestEmail: string;
+  topic: string | null;
 };
 
 type MeetingTypeForm = {
@@ -80,6 +81,7 @@ function UpcomingMeetingsSection() {
               {formatDateTime(Date.parse(meeting.start), MOSCOW_TIME_ZONE)} (Москва)
             </Text>
             <Text size="sm">{meeting.typeName}</Text>
+            <Text size="sm">{meeting.topic ?? "без темы"}</Text>
             <Text size="sm">
               {meeting.guestName}, {meeting.guestEmail}
             </Text>
