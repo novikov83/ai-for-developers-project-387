@@ -7,5 +7,3 @@ playwright-report/
 .playwright-mcp/
 .rumdl_cache/
 
-# Установленные агентные скиллы (внешние, из skills-lock.json)
-.agents/
