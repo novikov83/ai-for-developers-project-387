@@ -5,6 +5,8 @@ import type { Slot } from "./GuestSlots";
 import { formatDateTime, formatTime } from "./zonedTime";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_SEPARATORS = /[\s().-]/g;
+const PHONE = /^\+\d{7,15}$/;
 const TOPIC_MAX_LENGTH = 100;
 
 export type GuestMeeting = {
@@ -16,16 +18,30 @@ export type GuestMeeting = {
   ownerDisplayName: string;
   guestName: string;
   guestEmail: string;
+  phone: string | null;
   topic: string | null;
 };
 
 type FormErrors = {
   name?: string;
   email?: string;
+  phone?: string;
   topic?: string;
 };
 
-function validate(name: string, email: string, topic: string): FormErrors {
+function isValidPhone(phone: string): boolean {
+  const trimmed = phone.trim();
+  return trimmed === "" || PHONE.test(trimmed.replace(PHONE_SEPARATORS, ""));
+}
+
+type FormFields = {
+  name: string;
+  email: string;
+  phone: string;
+  topic: string;
+};
+
+function validate({ name, email, phone, topic }: FormFields): FormErrors {
   const errors: FormErrors = {};
   if (name.trim() === "") {
     errors.name = "Введите имя";
@@ -34,6 +50,9 @@ function validate(name: string, email: string, topic: string): FormErrors {
     errors.email = "Введите email";
   } else if (!EMAIL.test(email.trim())) {
     errors.email = "Некорректный email";
+  }
+  if (!isValidPhone(phone)) {
+    errors.phone = "Некорректный телефон: укажите номер с «+», например +7 999 123-45-67";
   }
   if (Array.from(topic.trim()).length > TOPIC_MAX_LENGTH) {
     errors.topic = `Не длиннее ${TOPIC_MAX_LENGTH} символов`;
@@ -60,6 +79,7 @@ export function GuestMeetingModal({
 }: GuestMeetingModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [topic, setTopic] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -68,7 +88,7 @@ export function GuestMeetingModal({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors = validate(name, email, topic);
+    const nextErrors = validate({ name, email, phone, topic });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       return;
@@ -82,6 +102,7 @@ export function GuestMeetingModal({
         start: slot.start,
         name: name.trim(),
         email: email.trim(),
+        phone: phone.trim(),
         topic: topic.trim(),
       });
       onCreated(meeting);
@@ -132,6 +153,14 @@ export function GuestMeetingModal({
             error={errors.email}
             disabled={conflict}
             required
+          />
+          <TextInput
+            label="Телефон"
+            description="Необязательно, в международном формате, например +7 999 123-45-67"
+            value={phone}
+            onChange={(event) => setPhone(event.currentTarget.value)}
+            error={errors.phone}
+            disabled={conflict}
           />
           <TextInput
             label="Тема встречи"

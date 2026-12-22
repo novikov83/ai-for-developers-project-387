@@ -28,6 +28,7 @@ type OwnerMeeting = {
   typeName: string;
   guestName: string;
   guestEmail: string;
+  phone: string | null;
   topic: string | null;
 };
 
@@ -82,6 +83,7 @@ function UpcomingMeetingsSection() {
             </Text>
             <Text size="sm">{meeting.typeName}</Text>
             <Text size="sm">{meeting.topic ?? "без темы"}</Text>
+            <Text size="sm">{meeting.phone ?? "без телефона"}</Text>
             <Text size="sm">
               {meeting.guestName}, {meeting.guestEmail}
             </Text>

@@ -7,6 +7,8 @@ import { findMeetingType, listMeetingTypes, reserveSlot, type Store } from "../s
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOPIC_MAX_LENGTH = 100;
+const PHONE_SEPARATORS = /[\s().-]/g;
+const PHONE = /^\+\d{7,15}$/;
 
 function readQueryText(value: unknown, field: string): string {
   if (typeof value !== "string" || value === "") {
@@ -44,6 +46,26 @@ function readTopic(value: unknown): string | null {
   return topic;
 }
 
+function readPhone(value: unknown): string | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value !== "string") {
+    throw validationError("Поле «phone» должно быть строкой");
+  }
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  const phone = trimmed.replace(PHONE_SEPARATORS, "");
+  if (!PHONE.test(phone)) {
+    throw validationError(
+      "Поле «phone» должно быть номером в международном формате: от 7 до 15 цифр, начиная с «+»",
+    );
+  }
+  return phone;
+}
+
 export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { store }) => {
   app.get("/guest/meeting-types", async () => listMeetingTypes(store));
   app.get("/guest/owner", async () => ({ displayName: store.ownerDisplayName }));
@@ -71,6 +93,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
     const guestName = readRequiredText(data.name, "имя");
     const guestEmail = readEmail(data.email);
     const topic = readTopic(data.topic);
+    const phone = readPhone(data.phone);
     const meetingType = findMeetingType(store, typeId);
 
     assertBookableStart({ duration: meetingType.duration, start, now: Date.now() });
@@ -80,6 +103,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
       end: start + meetingType.duration * MINUTE_MS,
       guestName,
       guestEmail,
+      phone,
       topic,
     });
 
@@ -92,6 +116,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
       ownerDisplayName: store.ownerDisplayName,
       guestName: meeting.guestName,
       guestEmail: meeting.guestEmail,
+      phone: meeting.phone ?? null,
       topic: meeting.topic,
     });
   });
