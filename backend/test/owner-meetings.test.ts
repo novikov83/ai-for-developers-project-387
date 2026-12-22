@@ -50,6 +50,7 @@ describe("GET /owner/meetings", () => {
         guestName: "Анна Иванова",
         guestEmail: "anna@example.com",
         topic: null,
+        phone: null,
       },
     ]);
   });
