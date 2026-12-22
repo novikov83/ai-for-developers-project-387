@@ -6,6 +6,7 @@ import { assertBookableStart, listSlots, MINUTE_MS } from "../slots.js";
 import { findMeetingType, listMeetingTypes, reserveSlot, type Store } from "../store.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TOPIC_MAX_LENGTH = 100;
 
 function readQueryText(value: unknown, field: string): string {
   if (typeof value !== "string" || value === "") {
@@ -24,6 +25,23 @@ function readEmail(value: unknown): string {
     throw validationError("Поле «email» должно быть корректным адресом");
   }
   return email;
+}
+
+function readTopic(value: unknown): string | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value !== "string") {
+    throw validationError("Поле «topic» должно быть строкой");
+  }
+  const topic = value.trim();
+  if (topic === "") {
+    return null;
+  }
+  if (Array.from(topic).length > TOPIC_MAX_LENGTH) {
+    throw validationError(`Поле «topic» не должно быть длиннее ${TOPIC_MAX_LENGTH} символов`);
+  }
+  return topic;
 }
 
 export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { store }) => {
@@ -52,6 +70,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
     const start = parseUtcInstant(data.start, "start");
     const guestName = readRequiredText(data.name, "имя");
     const guestEmail = readEmail(data.email);
+    const topic = readTopic(data.topic);
     const meetingType = findMeetingType(store, typeId);
 
     assertBookableStart({ duration: meetingType.duration, start, now: Date.now() });
@@ -61,6 +80,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
       end: start + meetingType.duration * MINUTE_MS,
       guestName,
       guestEmail,
+      topic,
     });
 
     return reply.code(201).send({
@@ -72,6 +92,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
       ownerDisplayName: store.ownerDisplayName,
       guestName: meeting.guestName,
       guestEmail: meeting.guestEmail,
+      topic: meeting.topic,
     });
   });
 };
