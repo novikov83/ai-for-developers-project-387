@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../src/app.js";
+import { createStore, listUpcomingMeetings, type Meeting } from "../src/store.js";
 
 let app: ReturnType<typeof buildApp>;
 
@@ -127,5 +128,26 @@ describe("телефон гостя: независимость от темы и
     const response = await book({ phone: "+79990000000" });
 
     expect(response.statusCode).toBe(409);
+  });
+});
+
+describe("телефон гостя: встреча без поля phone в данных", () => {
+  it("lists a legacy meeting without phone with phone null", () => {
+    const store = createStore();
+    const legacy = {
+      id: "legacy",
+      typeId: "short",
+      start: Date.parse("2026-12-15T05:00:00Z"),
+      end: Date.parse("2026-12-15T05:15:00Z"),
+      guestName: "Старый Гость",
+      guestEmail: "old@example.com",
+      topic: null,
+    } as unknown as Meeting;
+    store.meetings.push(legacy);
+
+    const [listed] = listUpcomingMeetings(store, Date.parse("2026-12-14T12:00:00Z"));
+
+    expect(listed).toBeDefined();
+    expect(listed).toHaveProperty("phone", null);
   });
 });

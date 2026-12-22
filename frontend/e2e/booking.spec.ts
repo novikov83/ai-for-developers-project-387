@@ -62,6 +62,23 @@ test("гость записывается на встречу, владелец 
   await expect(meetings).toContainText(`${GUEST_NAME}, ${GUEST_EMAIL}`);
 });
 
+test("подсказка о международном формате телефона видна рядом с полем «Телефон»", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: MEETING_TYPE }).click();
+
+  await expect(page.getByRole("heading", { name: MEETING_TYPE, level: 1 })).toBeVisible();
+  await bookFirstFreeSlot(page);
+
+  await page.getByRole("button", { name: "Подтвердить" }).click();
+  const dialog = page.getByRole("dialog", { name: "Подтверждение записи" });
+  await expect(dialog.getByLabel("Телефон")).toBeVisible();
+  await expect(
+    dialog.getByText("в международном формате, например +7 999 123-45-67"),
+  ).toBeVisible();
+});
+
 test("гость записывается без телефона: на экране подтверждения «без телефона»", async ({
   page,
 }) => {

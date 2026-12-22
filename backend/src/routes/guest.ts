@@ -116,7 +116,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
       ownerDisplayName: store.ownerDisplayName,
       guestName: meeting.guestName,
       guestEmail: meeting.guestEmail,
-      phone: meeting.phone,
+      phone: meeting.phone ?? null,
       topic: meeting.topic,
     });
   });
